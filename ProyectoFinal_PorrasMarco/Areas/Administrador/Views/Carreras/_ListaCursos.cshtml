@@ -1,0 +1,48 @@
+@model OfertaAdministradorVm
+@{
+    var consulta = new Dictionary<string, string?>
+    {
+        ["carreraId"] = Model.CarreraId?.ToString(),
+        ["periodo"] = Model.Periodo,
+        ["texto"] = Model.Texto,
+        ["creditos"] = Model.Creditos,
+        ["paginaCarreras"] = Model.PaginaCarreras.ToString()
+    };
+    var paginadorCursos = new PaginadorVm
+    {
+        Pagina = Model.PaginaCursos,
+        Total = Model.TotalCursos,
+        Ruta = "/administrador/carreras",
+        Parametro = "paginaCursos",
+        Etiqueta = "cursos",
+        Consulta = consulta
+    };
+}
+<p class="nota">@Model.TotalCursos @(Model.TotalCursos == 1 ? "curso" : "cursos"). Orden por código y, en empate, por identificador. Al limpiar créditos se incluyen los cursos sin créditos.</p>
+<div class="tabla-contenedor">
+    <table>
+        <thead>
+            <tr><th>Código</th><th>Curso</th><th>Carrera</th><th>Periodo</th><th>Créditos</th><th>Docente</th><th>Estado</th><th>Acción</th></tr>
+        </thead>
+        <tbody>
+            @if (Model.Cursos.Count == 0)
+            {
+                <tr><td colspan="8">No hay cursos para los filtros seleccionados.</td></tr>
+            }
+            @foreach (var curso in Model.Cursos)
+            {
+                <tr>
+                    <td>@curso.Codigo</td>
+                    <td>@curso.Nombre @if (curso.EsDemostracion) { <span class="insignia insignia-demo">Demostración</span> }</td>
+                    <td>@curso.Carrera</td>
+                    <td>@curso.Periodo</td>
+                    <td>@(curso.Creditos?.ToString() ?? "Sin créditos")</td>
+                    <td>@curso.Docente</td>
+                    <td><span class="insignia @(curso.Activo ? "insignia-activo" : "insignia-inactivo")">@(curso.Activo ? "Activo" : "Inactivo")</span></td>
+                    <td><a href="/administrador/cursos/@curso.Id/editar">Editar</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="Componentes/_Paginador" model="paginadorCursos" />

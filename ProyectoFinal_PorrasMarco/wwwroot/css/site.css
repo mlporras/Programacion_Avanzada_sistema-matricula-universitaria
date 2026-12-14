@@ -305,3 +305,20 @@ tr:last-child td { border-bottom: 0; }
   h1 { font-size: 28px; }
   .nombre-usuario { display: none; }
 }
+[hidden] { display: none !important; }
+.paginador { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.lista-errores { margin: 8px 0 0; padding-left: 18px; }
+button:disabled { opacity: 0.65; cursor: wait; }
+
+@media (max-width: 860px) {
+  .filtros label, .filtros select { max-width: 100%; min-width: 0; }
+}
+@media (max-width: 640px) {
+  .tabla-adaptable, .tabla-adaptable tbody, .tabla-adaptable tr { display: block; width: 100%; min-width: 0; }
+  .tabla-adaptable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabla-adaptable tr + tr { border-top: 3px solid var(--borde); }
+  .tabla-adaptable td { display: block; padding: 8px 12px; overflow-wrap: anywhere; white-space: normal; }
+  .tabla-adaptable td[data-titulo] { display: grid; grid-template-columns: 36% minmax(0, 1fr); gap: 8px; }
+  .tabla-adaptable td[data-titulo]::before { content: attr(data-titulo); font-weight: 600; color: var(--secundario); grid-row: 1 / span 4; }
+  .tabla-adaptable td input { width: 100%; min-width: 0; }
+}

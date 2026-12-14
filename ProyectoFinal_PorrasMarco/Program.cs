@@ -54,6 +54,7 @@ builder.Services.AddScoped<OfertaServicio>();
 builder.Services.AddScoped<MatriculaServicio>();
 builder.Services.AddScoped<ListaCursoServicio>();
 builder.Services.AddScoped<ReporteServicio>();
+builder.Services.AddScoped<CatalogoServicio>();
 builder.Services.AddScoped<NavegacionDocenteFilter>();
 
 builder.Services.AddControllersWithViews(opciones =>

@@ -1,12 +1,72 @@
 @model OfertaAdministradorVm
+@{
+    var barra = new BarraFiltrosVm
+    {
+        Accion = "/administrador/carreras",
+        AjaxLista = "/administrador/carreras/lista",
+        Id = "filtros-catalogo",
+        Limpiar = "/administrador/carreras",
+        Ocultos =
+        [
+            new CampoFiltroVm { Nombre = "paginaCarreras", Valor = "1" },
+            new CampoFiltroVm { Nombre = "paginaCursos", Valor = Model.PaginaCursos.ToString() }
+        ],
+        Campos =
+        [
+            new CampoFiltroVm { Nombre = "texto", Etiqueta = "Código o nombre", Valor = Model.Texto, Texto = true },
+            new CampoFiltroVm
+            {
+                Nombre = "carreraId",
+                Etiqueta = "Carrera",
+                Valor = Model.CarreraId?.ToString(),
+                Vacio = "Todas",
+                Opciones = Model.CarrerasFiltro.Select(carrera => new OpcionFiltroVm { Valor = carrera.Id.ToString(), Texto = carrera.Nombre }).ToList()
+            },
+            new CampoFiltroVm
+            {
+                Nombre = "periodo",
+                Etiqueta = "Periodo",
+                Valor = Model.Periodo,
+                Opciones = Model.Periodos.Select(periodo => new OpcionFiltroVm { Valor = periodo, Texto = periodo }).ToList()
+            },
+            new CampoFiltroVm
+            {
+                Nombre = "creditos",
+                Etiqueta = "Créditos",
+                Valor = Model.Creditos,
+                Opciones = Model.OpcionesCreditos.Select(credito => new OpcionFiltroVm { Valor = credito.ToString(), Texto = credito.ToString() })
+                    .Prepend(new OpcionFiltroVm { Valor = "sin", Texto = "Sin créditos" }).ToList()
+            }
+        ]
+    };
+    var consultaCarreras = new Dictionary<string, string?>
+    {
+        ["carreraId"] = Model.CarreraId?.ToString(),
+        ["periodo"] = Model.Periodo,
+        ["texto"] = Model.Texto,
+        ["creditos"] = Model.Creditos,
+        ["paginaCursos"] = Model.PaginaCursos.ToString()
+    };
+    var paginadorCarreras = new PaginadorVm
+    {
+        Pagina = Model.PaginaCarreras,
+        Total = Model.TotalCarreras,
+        Ruta = "/administrador/carreras",
+        Parametro = "paginaCarreras",
+        Etiqueta = "carreras",
+        Consulta = consultaCarreras
+    };
+}
 <p class="miga">Panel / Carreras y cursos</p>
 <h1>Carreras y cursos</h1>
-<p class="ayuda">Administre la oferta. Los registros marcados como demostración son datos sintéticos.</p>
+<p class="ayuda">Administre la oferta. Los registros marcados como demostración son datos sintéticos. La baja desactiva la oferta y conserva el historial.</p>
 <div class="acciones" style="margin-bottom:16px;">
     <a class="btn btn-primario" href="/administrador/carreras/nueva">Nueva carrera</a>
     <a class="btn btn-primario" href="/administrador/cursos/nuevo">Nuevo curso</a>
 </div>
+<partial name="Componentes/_FiltrosCatalogo" model="barra" />
 <h2>Carreras</h2>
+<p class="nota">@Model.TotalCarreras @(Model.TotalCarreras == 1 ? "carrera" : "carreras"). Orden por nombre y, en empate, por identificador.</p>
 <div class="tabla-contenedor">
     <table>
         <thead>
@@ -15,7 +75,7 @@
         <tbody>
             @if (Model.Carreras.Count == 0)
             {
-                <tr><td colspan="4">No hay carreras registradas.</td></tr>
+                <tr><td colspan="4">No hay carreras para los filtros seleccionados.</td></tr>
             }
             @foreach (var carrera in Model.Carreras)
             {
@@ -29,52 +89,14 @@
         </tbody>
     </table>
 </div>
+<partial name="Componentes/_Paginador" model="paginadorCarreras" />
 <section class="seccion">
     <h2>Cursos</h2>
-    <form class="filtros" method="get" action="/administrador/carreras">
-        <label>Carrera
-            <select name="carreraId">
-                <option value="">Todas</option>
-                @foreach (var carrera in Model.Carreras)
-                {
-                    <option value="@carrera.Id" selected="@(Model.CarreraId == carrera.Id ? "selected" : null)">@carrera.Nombre</option>
-                }
-            </select>
-        </label>
-        <label>Periodo
-            <select name="periodo">
-                <option value="">Todos</option>
-                @foreach (var periodo in Model.Periodos)
-                {
-                    <option value="@periodo" selected="@(Model.Periodo == periodo ? "selected" : null)">@periodo</option>
-                }
-            </select>
-        </label>
-        <button class="btn btn-secundario" type="submit">Filtrar</button>
-    </form>
-    <div class="tabla-contenedor">
-        <table>
-            <thead>
-                <tr><th>Código</th><th>Curso</th><th>Carrera</th><th>Periodo</th><th>Docente</th><th>Estado</th><th>Acción</th></tr>
-            </thead>
-            <tbody>
-                @if (Model.Cursos.Count == 0)
-                {
-                    <tr><td colspan="7">No hay cursos para los filtros seleccionados.</td></tr>
-                }
-                @foreach (var curso in Model.Cursos)
-                {
-                    <tr>
-                        <td>@curso.Codigo</td>
-                        <td>@curso.Nombre @if (curso.EsDemostracion) { <span class="insignia insignia-demo">Demostración</span> }</td>
-                        <td>@curso.Carrera</td>
-                        <td>@curso.Periodo</td>
-                        <td>@curso.Docente</td>
-                        <td><span class="insignia @(curso.Activo ? "insignia-activo" : "insignia-inactivo")">@(curso.Activo ? "Activo" : "Inactivo")</span></td>
-                        <td><a href="/administrador/cursos/@curso.Id/editar">Editar</a></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    <div id="aviso-lista" class="alerta alerta-error" role="alert" hidden>
+        <strong>No se pudo actualizar la lista</strong>
+        <p>Intente de nuevo. Los filtros anteriores siguen en pantalla.</p>
+    </div>
+    <div id="lista-cursos" aria-live="polite">
+        <partial name="_ListaCursos" model="Model" />
     </div>
 </section>

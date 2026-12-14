@@ -63,6 +63,8 @@ public class CursoServicio
             curso = existente;
         }
 
+        var asignado = modelo.DocenteId.HasValue && curso.DocenteId != modelo.DocenteId;
+        var baja = curso.Activo && !modelo.Activo;
         curso.Codigo = codigo;
         curso.Nombre = modelo.Nombre.Trim();
         curso.Creditos = modelo.Creditos;
@@ -83,7 +85,8 @@ public class CursoServicio
 
         var mensaje = esNuevo
             ? "Curso creado"
-            : modelo.DocenteId.HasValue ? "Docente asignado" : "Curso actualizado";
+            : baja ? "Curso desactivado"
+            : asignado ? "Docente asignado" : "Curso actualizado";
         var detalle = esNuevo && modelo.DocenteId.HasValue ? "Docente asignado" : null;
         return ResultadoOperacion.Ok(mensaje, curso.Id, detalle);
     }

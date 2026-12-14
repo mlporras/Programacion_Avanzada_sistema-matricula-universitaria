@@ -52,6 +52,7 @@ public static class InicializadorBd
         }
 
         var docente = await AsegurarUsuarioAsync(usuarios, db, logger, config["Seed:DocenteEmail"] ?? CorreosDemostracion.Docente, contrasenaDemo, "Carmen Rojas (demostración)", RolesSistema.Docente, true);
+        var docenteDos = await AsegurarUsuarioAsync(usuarios, db, logger, config["Seed:DocenteDosEmail"] ?? CorreosDemostracion.DocenteDos, contrasenaDemo, "María Solano (demostración)", RolesSistema.Docente, true);
         await AsegurarUsuarioAsync(usuarios, db, logger, config["Seed:DocenteSinCursosEmail"] ?? CorreosDemostracion.DocenteSinCursos, contrasenaDemo, "Pedro Quesada (demostración)", RolesSistema.Docente, true);
         await AsegurarUsuarioAsync(usuarios, db, logger, config["Seed:DocenteInactivoEmail"] ?? CorreosDemostracion.DocenteInactivo, contrasenaDemo, "Elena Vargas (demostración)", RolesSistema.Docente, false);
         var estudiante = await AsegurarUsuarioAsync(usuarios, db, logger, config["Seed:EstudianteEmail"] ?? CorreosDemostracion.Estudiante, contrasenaDemo, "Ana Solís (demostración)", RolesSistema.Estudiante, true);
@@ -62,7 +63,7 @@ public static class InicializadorBd
             return;
         }
 
-        await VincularDemostracionAsync(db, docente, estudiante, estudianteSinMatricula);
+        await VincularDemostracionAsync(db, docente, docenteDos, estudiante, estudianteSinMatricula);
     }
 
     private static async Task AsegurarCatalogoAsync(ApplicationDbContext db)
@@ -70,6 +71,12 @@ public static class InicializadorBd
         await AsegurarCarreraAsync(db, DatosDemostracion.CarreraSoftware, "Ingeniería de software (demostración)", true);
         await AsegurarCarreraAsync(db, DatosDemostracion.CarreraAdministracion, "Administración (demostración)", true);
         await AsegurarCarreraAsync(db, DatosDemostracion.CarreraInactiva, "Carrera inactiva (demostración)", false);
+        await AsegurarCarreraAsync(db, DatosDemostracion.CarreraOfertaExtensa, "Oferta extensa (demostración)", true);
+        for (var indice = 1; indice <= 8; indice++)
+        {
+            await AsegurarCarreraAsync(db, $"PG-{indice:00}", $"Carrera de página {indice} (demostración)", true);
+        }
+
         await db.SaveChangesAsync();
 
         var software = await db.Carreras.SingleAsync(carrera => carrera.Codigo == DatosDemostracion.CarreraSoftware);
@@ -80,12 +87,21 @@ public static class InicializadorBd
         await AsegurarCursoAsync(db, DatosDemostracion.CursoRedes, "Redes (demostración)", 3, software.Id, DatosDemostracion.PeriodoSinNotas, true);
         await AsegurarCursoAsync(db, DatosDemostracion.CursoContabilidad, "Contabilidad (demostración)", 3, administracion.Id, DatosDemostracion.PeriodoConNotas, true);
         await AsegurarCursoAsync(db, DatosDemostracion.CursoInactivo, "Curso inactivo (demostración)", 2, software.Id, DatosDemostracion.PeriodoConNotas, false);
+        var extensa = await db.Carreras.SingleAsync(carrera => carrera.Codigo == DatosDemostracion.CarreraOfertaExtensa);
+        for (var indice = 1; indice <= 12; indice++)
+        {
+            int? creditos = indice == 12 ? null : (indice % 3) + 2;
+            var periodo = indice % 2 == 0 ? DatosDemostracion.PeriodoSinNotas : DatosDemostracion.PeriodoConNotas;
+            await AsegurarCursoAsync(db, $"OX-{indice:00}", $"Curso de página {indice} (demostración)", creditos, extensa.Id, periodo, true);
+        }
+
         await db.SaveChangesAsync();
     }
 
     private static async Task VincularDemostracionAsync(
         ApplicationDbContext db,
         ApplicationUser docenteUsuario,
+        ApplicationUser? docenteDosUsuario,
         ApplicationUser estudianteUsuario,
         ApplicationUser estudianteSinMatriculaUsuario)
     {
@@ -104,18 +120,31 @@ public static class InicializadorBd
             sinMatricula.CarreraId = software.Id;
         }
 
-        var codigosAsignados = new[]
+        var codigosCarmen = new[]
         {
             DatosDemostracion.CursoProgramacion,
             DatosDemostracion.CursoBases,
-            DatosDemostracion.CursoRedes,
-            DatosDemostracion.CursoContabilidad
+            DatosDemostracion.CursoRedes
         };
 
-        var cursos = await db.Cursos.Where(curso => codigosAsignados.Contains(curso.Codigo)).ToListAsync();
-        foreach (var curso in cursos.Where(curso => curso.DocenteId is null))
+        var cursos = await db.Cursos.Where(curso => codigosCarmen.Contains(curso.Codigo) || curso.Codigo == DatosDemostracion.CursoContabilidad).ToListAsync();
+        foreach (var curso in cursos.Where(curso => codigosCarmen.Contains(curso.Codigo) && curso.DocenteId is null))
         {
             curso.DocenteId = docente.Id;
+        }
+
+        var contabilidad = cursos.Single(curso => curso.Codigo == DatosDemostracion.CursoContabilidad);
+        if (contabilidad.DocenteId is null)
+        {
+            if (docenteDosUsuario is not null)
+            {
+                var docenteDos = await db.Docentes.SingleAsync(item => item.UsuarioId == docenteDosUsuario.Id);
+                contabilidad.DocenteId = docenteDos.Id;
+            }
+            else
+            {
+                contabilidad.DocenteId = docente.Id;
+            }
         }
 
         await db.SaveChangesAsync();
@@ -146,7 +175,7 @@ public static class InicializadorBd
         ApplicationDbContext db,
         string codigo,
         string nombre,
-        int creditos,
+        int? creditos,
         int carreraId,
         string periodo,
         bool activo)
@@ -297,6 +326,7 @@ public static class InicializadorBd
             (config["Seed:DocenteEmail"] ?? CorreosDemostracion.Docente, demostracion),
             (config["Seed:DocenteSinCursosEmail"] ?? CorreosDemostracion.DocenteSinCursos, demostracion),
             (config["Seed:DocenteInactivoEmail"] ?? CorreosDemostracion.DocenteInactivo, demostracion),
+            (config["Seed:DocenteDosEmail"] ?? CorreosDemostracion.DocenteDos, demostracion),
             (config["Seed:EstudianteEmail"] ?? CorreosDemostracion.Estudiante, demostracion),
             (config["Seed:EstudianteSinMatriculaEmail"] ?? CorreosDemostracion.EstudianteSinMatricula, demostracion)
         };

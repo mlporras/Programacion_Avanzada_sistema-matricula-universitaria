@@ -47,6 +47,7 @@ public class CursoFilaVm
     public string Docente { get; set; } = string.Empty;
     public bool Activo { get; set; }
     public bool EsDemostracion { get; set; }
+    public int? Creditos { get; set; }
 }
 
 public class OfertaAdministradorVm
@@ -56,6 +57,14 @@ public class OfertaAdministradorVm
     public List<CarreraFilaVm> Carreras { get; set; } = [];
     public List<CursoFilaVm> Cursos { get; set; } = [];
     public List<string> Periodos { get; set; } = [];
+    public string? Texto { get; set; }
+    public string? Creditos { get; set; }
+    public int PaginaCarreras { get; set; } = 1;
+    public int TotalCarreras { get; set; }
+    public int PaginaCursos { get; set; } = 1;
+    public int TotalCursos { get; set; }
+    public List<int> OpcionesCreditos { get; set; } = [];
+    public List<CarreraFilaVm> CarrerasFiltro { get; set; } = [];
 }
 
 public class ConfirmacionCarreraVm
@@ -250,4 +259,41 @@ public class DetalleCursoDocenteVm
     public string Periodo { get; set; } = string.Empty;
     public int Estudiantes { get; set; }
     public string Estado { get; set; } = string.Empty;
+}
+
+public class PaginadorVm
+{
+    public int Pagina { get; set; } = 1;
+    public int Total { get; set; }
+    public int Tamano { get; set; } = 10;
+    public string Ruta { get; set; } = string.Empty;
+    public string Parametro { get; set; } = "pagina";
+    public string Etiqueta { get; set; } = "resultados";
+    public Dictionary<string, string?> Consulta { get; set; } = [];
+}
+
+public class OpcionFiltroVm
+{
+    public string Valor { get; set; } = string.Empty;
+    public string Texto { get; set; } = string.Empty;
+}
+
+public class CampoFiltroVm
+{
+    public string Nombre { get; set; } = string.Empty;
+    public string Etiqueta { get; set; } = string.Empty;
+    public string? Valor { get; set; }
+    public string Vacio { get; set; } = "Todos";
+    public bool Texto { get; set; }
+    public List<OpcionFiltroVm> Opciones { get; set; } = [];
+}
+
+public class BarraFiltrosVm
+{
+    public string Accion { get; set; } = string.Empty;
+    public string? AjaxLista { get; set; }
+    public string Id { get; set; } = "filtros";
+    public string? Limpiar { get; set; }
+    public List<CampoFiltroVm> Campos { get; set; } = [];
+    public List<CampoFiltroVm> Ocultos { get; set; } = [];
 }
