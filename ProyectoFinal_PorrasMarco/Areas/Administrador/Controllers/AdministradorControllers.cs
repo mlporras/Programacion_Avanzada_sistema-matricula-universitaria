@@ -400,22 +400,3 @@ public class CarrerasController : ControladorAplicacion
         ViewData["Edicion"] = edicion;
     }
 }
-
-[Area("Administrador")]
-[Authorize(Roles = RolesSistema.Administrador)]
-public class PendienteController : Controller
-{
-    [HttpGet("/administrador/matriculas")]
-    public IActionResult Matriculas() => Vista("Matrículas", "matriculas");
-
-    [HttpGet("/administrador/calificaciones")]
-    public IActionResult Calificaciones() => Vista("Calificaciones", "calificaciones");
-
-    private IActionResult Vista(string nombre, string nav)
-    {
-        ViewData["Title"] = nombre;
-        ViewData["Nav"] = nav;
-        ViewData["Miga"] = $"Panel / {nombre}";
-        return View("Index", nombre);
-    }
-}

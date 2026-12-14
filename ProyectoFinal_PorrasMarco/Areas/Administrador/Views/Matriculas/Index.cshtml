@@ -1,0 +1,84 @@
+@model MatriculasAdminVm
+@{
+    var formulario = ViewData["Formulario"] as AgregarMatriculaAdminVm ?? new AgregarMatriculaAdminVm { CursoId = Model.CursoId ?? 0 };
+}
+<p class="miga">Panel / Matrículas</p>
+<h1>Matrículas</h1>
+<p class="ayuda">Agregue o retire un estudiante de cualquier curso activo. Cada cambio exige justificación y queda en la auditoría junto con la matrícula.</p>
+<partial name="Componentes/_ResumenValidacion" model='@("Error · La lista no cambió")' />
+<form class="filtros" method="get" action="/administrador/matriculas">
+    <label>Curso
+        <select name="cursoId">
+            <option value="">Seleccione un curso</option>
+            @foreach (var curso in Model.Cursos)
+            {
+                <option value="@curso.Valor" selected="@(Model.CursoId?.ToString() == curso.Valor ? "selected" : null)">@curso.Texto</option>
+            }
+        </select>
+    </label>
+    <button class="btn btn-secundario" type="submit">Abrir lista</button>
+</form>
+@if (Model.CursoId is null)
+{
+    <section class="estado-vacio">
+        <p class="meta">Selección</p>
+        <h2>Seleccione un curso</h2>
+        <p>La lista aparece después de elegir un curso activo.</p>
+    </section>
+}
+else
+{
+    <h2>@Model.Curso</h2>
+    <div class="tabla-contenedor">
+        <table>
+            <thead>
+                <tr><th>Estudiante</th><th>Correo</th><th>Acción</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Activos.Count == 0)
+                {
+                    <tr><td colspan="3">No hay estudiantes activos en este curso.</td></tr>
+                }
+                @foreach (var estudiante in Model.Activos)
+                {
+                    <tr>
+                        <td>@estudiante.Nombre</td>
+                        <td>@estudiante.Correo</td>
+                        <td><a href="/administrador/matriculas/@Model.CursoId/remover/@estudiante.MatriculaId">Remover</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Disponibles.Count == 0)
+    {
+        <p class="nota">No hay otros estudiantes activos disponibles para agregar.</p>
+    }
+    else
+    {
+        <form class="tarjeta formulario" method="post" action="/administrador/matriculas/@Model.CursoId/agregar" style="margin-top:16px;">
+            @Html.AntiForgeryToken()
+            <h2>Agregar estudiante</h2>
+            <div class="campo">
+                <label for="EstudianteId">Estudiante</label>
+                <select id="EstudianteId" name="EstudianteId" required>
+                    <option value="">Seleccione un estudiante</option>
+                    @foreach (var opcion in Model.Disponibles)
+                    {
+                        <option value="@opcion.Id" selected="@(formulario.EstudianteId == opcion.Id ? "selected" : null)">@opcion.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="campo">
+                <label for="Justificacion">Justificación</label>
+                <textarea id="Justificacion" name="Justificacion" rows="3" required>@formulario.Justificacion</textarea>
+            </div>
+            <div class="acciones">
+                <button class="btn btn-primario" type="submit">Confirmar matrícula</button>
+            </div>
+        </form>
+    }
+}
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

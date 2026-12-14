@@ -1,0 +1,24 @@
+@model RemoverEstudianteVm
+<p class="miga">Matrículas / Remover</p>
+<h1>Remover matrícula</h1>
+<p class="ayuda">@Model.Estudiante saldrá de la lista activa de @Model.Curso. La calificación y el historial se conservan.</p>
+<partial name="Componentes/_ResumenValidacion" model='@("Error · La lista no cambió")' />
+<form class="tarjeta formulario" method="post">
+    @Html.AntiForgeryToken()
+    <div class="alerta alerta-advertencia" role="alert">
+        <strong>Advertencia</strong>
+        <p>Confirme el retiro. Un motivo vacío no modifica la lista.</p>
+    </div>
+    <div class="campo">
+        <label asp-for="Justificacion">Justificación</label>
+        <textarea asp-for="Justificacion" rows="3"></textarea>
+        <span asp-validation-for="Justificacion" class="error-campo"></span>
+    </div>
+    <div class="acciones">
+        <button class="btn btn-primario" type="submit">Confirmar retiro</button>
+        <a class="btn btn-secundario" href="/administrador/matriculas?cursoId=@Model.CursoId">Cancelar</a>
+    </div>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

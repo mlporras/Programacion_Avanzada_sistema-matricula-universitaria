@@ -1,0 +1,14 @@
+@model CorreccionNotaVm
+<p class="miga">Calificaciones / Confirmación</p>
+<h1>@(ViewData["Mensaje"] ?? "Calificación actualizada")</h1>
+<div class="alerta alerta-exito" role="status">
+    <strong>Éxito · Calificación actualizada</strong>
+    <p>@Model.Estudiante · @Model.Curso. Valor actual: @Model.ValorActual. El cambio quedó en el mismo historial que usa el docente.</p>
+</div>
+@if (Model.Historial.Count > 0)
+{
+    <partial name="Componentes/_HistorialNotas" model="Model.Historial" />
+}
+<div class="acciones" style="margin-top:16px;">
+    <a class="btn btn-primario" href="/administrador/calificaciones">Volver al reporte</a>
+</div>

@@ -346,3 +346,71 @@ public class ReporteDocenteVm
     public List<string> Periodos { get; set; } = [];
     public List<NotaFilaVm> Filas { get; set; } = [];
 }
+
+public class CalificacionInstitucionalFilaVm
+{
+    public int MatriculaId { get; set; }
+    public string Carrera { get; set; } = string.Empty;
+    public string Curso { get; set; } = string.Empty;
+    public string Docente { get; set; } = string.Empty;
+    public string Estudiante { get; set; } = string.Empty;
+    public string Periodo { get; set; } = string.Empty;
+    public decimal? Valor { get; set; }
+    public bool EsDemostracion { get; set; }
+}
+
+public class CalificacionesAdminVm
+{
+    public int? CarreraId { get; set; }
+    public int? CursoId { get; set; }
+    public int? DocenteId { get; set; }
+    public int? EstudianteId { get; set; }
+    public string? Periodo { get; set; }
+    public bool SinResultados { get; set; }
+    public List<CalificacionInstitucionalFilaVm> Filas { get; set; } = [];
+    public List<OpcionFiltroVm> Carreras { get; set; } = [];
+    public List<OpcionFiltroVm> Cursos { get; set; } = [];
+    public List<OpcionFiltroVm> Docentes { get; set; } = [];
+    public List<OpcionFiltroVm> Estudiantes { get; set; } = [];
+    public List<string> Periodos { get; set; } = [];
+}
+
+public class CorreccionNotaVm
+{
+    public int MatriculaId { get; set; }
+    public string Curso { get; set; } = string.Empty;
+    public string Estudiante { get; set; } = string.Empty;
+    public string Periodo { get; set; } = string.Empty;
+    public string ValorActual { get; set; } = string.Empty;
+    public bool EsDemostracion { get; set; }
+
+    [Required(ErrorMessage = "La calificación es obligatoria.")]
+    public string? Valor { get; set; }
+
+    [Required(ErrorMessage = "La justificación es obligatoria.")]
+    [MaxLength(500, ErrorMessage = "La justificación admite hasta 500 caracteres.")]
+    public string Justificacion { get; set; } = string.Empty;
+
+    public List<HistorialFilaVm> Historial { get; set; } = [];
+}
+
+public class MatriculasAdminVm
+{
+    public int? CursoId { get; set; }
+    public string Curso { get; set; } = string.Empty;
+    public List<OpcionFiltroVm> Cursos { get; set; } = [];
+    public List<EstudianteListaVm> Activos { get; set; } = [];
+    public List<EstudianteOpcionVm> Disponibles { get; set; } = [];
+}
+
+public class AgregarMatriculaAdminVm
+{
+    public int CursoId { get; set; }
+
+    [Required(ErrorMessage = "Seleccione un estudiante.")]
+    public int? EstudianteId { get; set; }
+
+    [Required(ErrorMessage = "La justificación es obligatoria.")]
+    [MaxLength(500, ErrorMessage = "La justificación admite hasta 500 caracteres.")]
+    public string Justificacion { get; set; } = string.Empty;
+}

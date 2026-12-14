@@ -1,0 +1,33 @@
+@model CorreccionNotaVm
+<p class="miga">Calificaciones / Corregir</p>
+<h1>Corregir calificación</h1>
+<p class="ayuda">@Model.Estudiante · @Model.Curso · @Model.Periodo. Valor actual: @Model.ValorActual.@if (Model.EsDemostracion) { <span class="insignia insignia-demo">Dato de demostración</span> }</p>
+<partial name="Componentes/_ResumenValidacion" model='@("Error · No se registró una actualización")' />
+<form class="tarjeta formulario" method="post">
+    @Html.AntiForgeryToken()
+    <div class="campo">
+        <label asp-for="Valor">Nueva calificación (0 a 100)</label>
+        <input asp-for="Valor" inputmode="decimal" />
+        <span class="nota">0 es una nota registrada. Una nota pendiente no es lo mismo que cero.</span>
+        <span asp-validation-for="Valor" class="error-campo"></span>
+    </div>
+    <div class="campo">
+        <label asp-for="Justificacion">Justificación</label>
+        <textarea asp-for="Justificacion" rows="3"></textarea>
+        <span asp-validation-for="Justificacion" class="error-campo"></span>
+    </div>
+    <div class="acciones">
+        <button class="btn btn-primario" type="submit">Guardar cambio</button>
+        <a class="btn btn-secundario" href="/administrador/calificaciones">Cancelar</a>
+    </div>
+</form>
+@if (Model.Historial.Count > 0)
+{
+    <section class="seccion">
+        <h2>Historial</h2>
+        <partial name="Componentes/_HistorialNotas" model="Model.Historial" />
+    </section>
+}
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

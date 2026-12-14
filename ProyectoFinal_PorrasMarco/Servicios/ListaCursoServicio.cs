@@ -13,7 +13,25 @@ public class ListaCursoServicio
         _db = db;
     }
 
-    public async Task<ResultadoOperacion> AgregarAsync(string usuarioDocenteId, int cursoId, int estudianteId, string? justificacion)
+    public Task<ResultadoOperacion> AgregarAsync(string usuarioDocenteId, int cursoId, int estudianteId, string? justificacion) =>
+        AgregarInternoAsync(usuarioDocenteId, cursoId, estudianteId, justificacion, soloCursoAsignado: true, "Estudiante agregado");
+
+    public Task<ResultadoOperacion> AgregarAdministradorAsync(string usuarioId, int cursoId, int estudianteId, string? justificacion) =>
+        AgregarInternoAsync(usuarioId, cursoId, estudianteId, justificacion, soloCursoAsignado: false, "Matrícula agregada");
+
+    public Task<ResultadoOperacion> RetirarAsync(string usuarioDocenteId, int cursoId, int matriculaId, string? justificacion) =>
+        RetirarInternoAsync(usuarioDocenteId, cursoId, matriculaId, justificacion, soloCursoAsignado: true, "Estudiante removido");
+
+    public Task<ResultadoOperacion> RetirarAdministradorAsync(string usuarioId, int cursoId, int matriculaId, string? justificacion) =>
+        RetirarInternoAsync(usuarioId, cursoId, matriculaId, justificacion, soloCursoAsignado: false, "Matrícula removida");
+
+    private async Task<ResultadoOperacion> AgregarInternoAsync(
+        string usuarioId,
+        int cursoId,
+        int estudianteId,
+        string? justificacion,
+        bool soloCursoAsignado,
+        string mensajeOk)
     {
         var texto = justificacion?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(texto))
@@ -21,14 +39,26 @@ public class ListaCursoServicio
             return ResultadoOperacion.Fallo("La justificación es obligatoria.", "Justificacion");
         }
 
-        var curso = await CursoAsignadoAsync(usuarioDocenteId, cursoId);
+        if (texto.Length > 500)
+        {
+            return ResultadoOperacion.Fallo("La justificación admite hasta 500 caracteres.", "Justificacion");
+        }
+
+        var curso = await ResolverCursoAsync(usuarioId, cursoId, soloCursoAsignado);
         if (curso is null)
         {
-            return ResultadoOperacion.Fallo("Acceso no autorizado.");
+            return soloCursoAsignado
+                ? ResultadoOperacion.Fallo("Acceso no autorizado.")
+                : ResultadoOperacion.Fallo("El curso no está activo. La lista no cambió.");
         }
 
         var estudiante = await _db.Estudiantes.FirstOrDefaultAsync(item => item.Id == estudianteId);
-        if (estudiante is null || !estudiante.Activo || estudiante.CarreraId != curso.CarreraId)
+        if (estudiante is null || !estudiante.Activo)
+        {
+            return ResultadoOperacion.Fallo("El estudiante no está activo. La lista no cambió.");
+        }
+
+        if (soloCursoAsignado && estudiante.CarreraId != curso.CarreraId)
         {
             return ResultadoOperacion.Fallo("El estudiante no está activo en la carrera del curso. La lista no cambió.");
         }
@@ -56,7 +86,7 @@ public class ListaCursoServicio
         {
             CursoId = curso.Id,
             EstudianteId = estudiante.Id,
-            UsuarioResponsableId = usuarioDocenteId,
+            UsuarioResponsableId = usuarioId,
             Accion = "Agregar",
             EstadoAnterior = "Sin matrícula activa",
             EstadoNuevo = EstadoMatricula.Activa.ToString(),
@@ -74,10 +104,16 @@ public class ListaCursoServicio
             return ResultadoOperacion.Fallo("El estudiante ya está activo en el curso. La lista no cambió.");
         }
 
-        return ResultadoOperacion.Ok("Estudiante agregado", matricula.Id);
+        return ResultadoOperacion.Ok(mensajeOk, matricula.Id, estudiante.Nombre);
     }
 
-    public async Task<ResultadoOperacion> RetirarAsync(string usuarioDocenteId, int cursoId, int matriculaId, string? justificacion)
+    private async Task<ResultadoOperacion> RetirarInternoAsync(
+        string usuarioId,
+        int cursoId,
+        int matriculaId,
+        string? justificacion,
+        bool soloCursoAsignado,
+        string mensajeOk)
     {
         var texto = justificacion?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(texto))
@@ -85,13 +121,21 @@ public class ListaCursoServicio
             return ResultadoOperacion.Fallo("La justificación es obligatoria.", "Justificacion");
         }
 
-        var curso = await CursoAsignadoAsync(usuarioDocenteId, cursoId);
+        if (texto.Length > 500)
+        {
+            return ResultadoOperacion.Fallo("La justificación admite hasta 500 caracteres.", "Justificacion");
+        }
+
+        var curso = await ResolverCursoAsync(usuarioId, cursoId, soloCursoAsignado);
         if (curso is null)
         {
-            return ResultadoOperacion.Fallo("Acceso no autorizado.");
+            return soloCursoAsignado
+                ? ResultadoOperacion.Fallo("Acceso no autorizado.")
+                : ResultadoOperacion.Fallo("El curso no está activo. La lista no cambió.");
         }
 
         var matricula = await _db.Matriculas
+            .Include(item => item.Estudiante)
             .Include(item => item.Calificacion)
             .FirstOrDefaultAsync(item => item.Id == matriculaId && item.CursoId == curso.Id);
         if (matricula is null || matricula.Estado != EstadoMatricula.Activa)
@@ -107,7 +151,7 @@ public class ListaCursoServicio
         {
             CursoId = curso.Id,
             EstudianteId = matricula.EstudianteId,
-            UsuarioResponsableId = usuarioDocenteId,
+            UsuarioResponsableId = usuarioId,
             Accion = "Retirar",
             EstadoAnterior = EstadoMatricula.Activa.ToString(),
             EstadoNuevo = EstadoMatricula.Retirada.ToString(),
@@ -116,15 +160,22 @@ public class ListaCursoServicio
         });
         await _db.SaveChangesAsync();
         await transaccion.CommitAsync();
-        return ResultadoOperacion.Ok("Estudiante removido", matricula.Id, nota?.ToString());
+        return ResultadoOperacion.Ok(mensajeOk, matricula.Id, matricula.Estudiante.Nombre + (nota is null ? string.Empty : $"|{nota}"));
     }
 
-    private Task<Curso?> CursoAsignadoAsync(string usuarioDocenteId, int cursoId) =>
-        _db.Cursos.Include(curso => curso.Docente)
-            .FirstOrDefaultAsync(curso =>
-                curso.Id == cursoId &&
-                curso.Activo &&
-                curso.Docente != null &&
-                curso.Docente.Activo &&
-                curso.Docente.UsuarioId == usuarioDocenteId);
+    private Task<Curso?> ResolverCursoAsync(string usuarioId, int cursoId, bool soloCursoAsignado)
+    {
+        if (soloCursoAsignado)
+        {
+            return _db.Cursos.Include(curso => curso.Docente)
+                .FirstOrDefaultAsync(curso =>
+                    curso.Id == cursoId &&
+                    curso.Activo &&
+                    curso.Docente != null &&
+                    curso.Docente.Activo &&
+                    curso.Docente.UsuarioId == usuarioId);
+        }
+
+        return _db.Cursos.FirstOrDefaultAsync(curso => curso.Id == cursoId && curso.Activo);
+    }
 }

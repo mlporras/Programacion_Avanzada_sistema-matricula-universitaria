@@ -1,0 +1,9 @@
+@model ConfirmacionListaVm
+<p class="miga">Matrículas / Confirmación</p>
+<h1>@Model.Mensaje</h1>
+<div class="alerta alerta-exito" role="status">
+    <strong>Éxito · @Model.Mensaje</strong>
+    <p>@Model.Estudiante · @Model.Curso. El movimiento quedó registrado con fecha, responsable y justificación.</p>
+</div>
+<a class="btn btn-primario" href="/administrador/matriculas?cursoId=@Model.CursoId">Volver a la lista</a>
+<a class="btn btn-secundario" href="/administrador/auditoria">Ver auditoría</a>
