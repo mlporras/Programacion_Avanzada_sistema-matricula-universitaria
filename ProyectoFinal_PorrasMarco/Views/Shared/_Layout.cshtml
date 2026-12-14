@@ -17,15 +17,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] · Universidad Marco Porras</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="rol-@rol">
     <a class="saltar" href="#contenido">Saltar al contenido</a>
     <div class="app">
-        <aside class="barra">
+        <aside class="barra" id="navegacion">
             <a class="marca" href="/">
                 <span class="monograma" aria-hidden="true">@DatosDemostracion.Logotipo</span>
                 <span class="marca-nombre">Universidad Marco Porras</span>
@@ -64,8 +61,8 @@
         <div class="columna">
             <header class="superior">
                 <div>
-                    <button class="btn btn-secundario menu-movil" type="button" id="abrir-menu">Menú</button>
-                    <p class="periodo">@DatosDemostracion.PeriodoActual <span>Datos provisionales para fines académicos</span></p>
+                    <button class="btn btn-secundario menu-movil" type="button" id="abrir-menu" aria-controls="navegacion" aria-expanded="false">Menú</button>
+                    <p class="periodo">Matrícula universitaria <span>Datos de demostración</span></p>
                 </div>
                 <div class="sesion">
                     <span class="chip">@rolTexto</span>

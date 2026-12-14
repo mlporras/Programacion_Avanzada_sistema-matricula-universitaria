@@ -1,35 +1,35 @@
 # Sistema de matrícula universitaria
 
-Aplicación ASP.NET Core MVC del avance 2. Incluye autenticación con Identity, gestión de usuarios y oferta académica, matrícula, consulta personal de calificaciones y gestión de estudiantes por el docente.
+Abra ProyectoFinal_PorrasMarco.sln en Visual Studio 2022 con desarrollo web y compatibilidad para .NET 8. La solución contiene la aplicación MVC. El proyecto de integración se ejecuta por separado. El archivo global.json solicita 8.0.425 con latestFeature. La versión comprobada es 8.0.428. Identity y Entity Framework Core usan 8.0.11.
 
-## Requisitos y ejecución
+## Inicio con el respaldo
 
-El proyecto utiliza .NET 8 y el SDK 8.0.425, fijado en global.json. Las dependencias de Identity y Entity Framework Core son de la versión 8.0.11. La conexión de ejemplo utiliza SQL Server Express con autenticación de Windows.
+Siga [Restauración y acceso](../BaseDatos/Restauracion.md). Configure la conexión y las dos claves antes de iniciar. En Visual Studio seleccione el proyecto web y el perfil http. Pulse F5 y abra http://localhost:5142/ingresar manualmente. El perfil no abre el navegador. Detenga la aplicación después del primer inicio y desactive el restablecimiento. La aplicación aplica las migraciones al iniciar.
 
-Abra ProyectoFinal_PorrasMarco.sln en Visual Studio. Configure DefaultConnection con su base y defina Seed:AdminPassword y Seed:ContrasenaDemostracion mediante user-secrets o variables de entorno.
-
-Desde esta carpeta:
+También puede ejecutar desde Proyecto en una terminal con el SDK instalado.
 
 ```text
-dotnet restore
+dotnet restore ProyectoFinal_PorrasMarco.sln
 dotnet build ProyectoFinal_PorrasMarco.sln
 dotnet run --project ProyectoFinal_PorrasMarco --launch-profile http
 ```
 
-La aplicación aplica las migraciones al iniciar. El registro público crea únicamente cuentas de estudiantes.
+## Pruebas de integración
 
-## Base de datos y acceso
+Use una instancia local de pruebas con permisos para crear y eliminar bases temporales. En PowerShell, dentro de Proyecto, adapte la instancia y mantenga el nombre de catálogo indicado.
 
-El respaldo MatriculaUniversitaria.bak contiene esquema y datos de demostración. Se creó y restauró con SQL Server 2025 Express 17.0.1000.7, por lo que no puede restaurarse en versiones anteriores.
+```powershell
+$env:MATRICULA_PRUEBAS_CONNECTION = 'Server=localhost\SQLEXPRESS;Database=MatriculaUniversitaria_Pruebas;Trusted_Connection=True;TrustServerCertificate=True'
+dotnet test .\ProyectoFinal_PorrasMarco.Pruebas\ProyectoFinal_PorrasMarco.Pruebas.csproj
+Remove-Item Env:MATRICULA_PRUEBAS_CONNECTION
+```
 
-Para usar contraseñas propias después de restaurar, defina las dos claves y active Seed:RestablecerContrasenasSinteticas durante una sola ejecución. Después, devuelva el valor a false. El procedimiento solo actualiza las seis cuentas de demostración.
+La suite exige ese catálogo como marca de prueba, añade un identificador aleatorio, migra la nueva base, carga datos ficticios y elimina únicamente la base de esa ejecución al terminar. No utilice una conexión de producción. El proyecto está incluido en el paquete aunque queda fuera del seguimiento habitual del repositorio.
 
-En el ZIP, las instrucciones están en ../BaseDatos/Restauracion.md y ../Documentacion/Guia_instalacion.md. Las cuentas principales son admin@demo.local, docente@demo.local y estudiante@demo.local. Las contraseñas se configuran localmente y no se incluyen en el proyecto.
+## Alcance
 
-## Funciones implementadas
+El registro público crea estudiantes. Administración gestiona usuarios, carreras, cursos, matrículas y correcciones. La relación del docente con cada carrera se obtiene de los cursos asignados. La baja lógica excluye la oferta inactiva y conserva el historial. El docente gestiona listas y notas de sus cursos. El estudiante elige carrera, consulta disponibilidad por periodo y revisa su reporte personal.
 
-Están completas HU01, HU02, HU06, HU09, HU10, HU11 y HU12. HU05 está parcial, faltan los accesos funcionales a calificaciones y reportes. HU03, HU04, HU07 y HU08 continúan pendientes.
+Estas funciones quedan publicadas en el repositorio. El paquete de entrega puede traer, además, la base y las pruebas, que no reemplazan este historial.
 
-El administrador gestiona usuarios, carreras y cursos. El docente agrega o remueve estudiantes de sus cursos con justificación. El estudiante elige carrera, consulta la oferta por periodo, administra su matrícula y revisa sus notas.
-
-Repositorio: https://github.com/mlporras/Programacion_Avanzada_sistema-matricula-universitaria
+https://github.com/mlporras/Programacion_Avanzada_sistema-matricula-universitaria

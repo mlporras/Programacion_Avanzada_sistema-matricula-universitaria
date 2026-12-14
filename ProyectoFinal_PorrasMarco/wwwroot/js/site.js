@@ -1,5 +1,18 @@
-﻿document.getElementById("abrir-menu")?.addEventListener("click", () => {
-  document.body.classList.toggle("nav-abierta");
+﻿const menu = document.getElementById("abrir-menu");
+function mostrarMenu(abierto) {
+  document.body.classList.toggle("nav-abierta", abierto);
+  menu?.setAttribute("aria-expanded", String(abierto));
+  if (abierto) document.querySelector(".barra nav a")?.focus();
+}
+menu?.addEventListener("click", () => mostrarMenu(!document.body.classList.contains("nav-abierta")));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && document.body.classList.contains("nav-abierta")) {
+    mostrarMenu(false);
+    menu.focus();
+  }
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest(".barra, #abrir-menu")) mostrarMenu(false);
 });
 
 function rotularTablas(zona) {
