@@ -1,0 +1,21 @@
+@model string
+@{
+    var mensajes = ViewData.ModelState.Values
+        .SelectMany(valor => valor.Errors)
+        .Select(error => error.ErrorMessage)
+        .Where(mensaje => !string.IsNullOrWhiteSpace(mensaje))
+        .Distinct()
+        .ToList();
+}
+@if (mensajes.Count > 0)
+{
+    <div class="alerta alerta-error" role="alert">
+        <strong>@Model</strong>
+        <ul class="lista-errores">
+            @foreach (var mensaje in mensajes)
+            {
+                <li>@mensaje</li>
+            }
+        </ul>
+    </div>
+}

@@ -156,7 +156,7 @@ h2 { font-size: 18px; margin: 0 0 8px; }
 .formulario { display: grid; gap: 16px; max-width: 760px; }
 .campo { display: grid; gap: 8px; }
 .campo label, .etiqueta { font-size: 14px; font-weight: 500; }
-.campo input, .campo select, .filtros input, .filtros select {
+.campo input, .campo select, .campo textarea, .filtros input, .filtros select {
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--borde);
@@ -308,6 +308,7 @@ tr:last-child td { border-bottom: 0; }
 [hidden] { display: none !important; }
 .paginador { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
 .lista-errores { margin: 8px 0 0; padding-left: 18px; }
+.campo textarea { min-height: 96px; resize: vertical; }
 button:disabled { opacity: 0.65; cursor: wait; }
 
 @media (max-width: 860px) {

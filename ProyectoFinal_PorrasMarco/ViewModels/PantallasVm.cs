@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using ProyectoFinal_PorrasMarco.Models;
 
 namespace ProyectoFinal_PorrasMarco.ViewModels;
 
@@ -296,4 +297,52 @@ public class BarraFiltrosVm
     public string? Limpiar { get; set; }
     public List<CampoFiltroVm> Campos { get; set; } = [];
     public List<CampoFiltroVm> Ocultos { get; set; } = [];
+}
+
+public class NotaFilaVm
+{
+    public int MatriculaId { get; set; }
+    public string Estudiante { get; set; } = string.Empty;
+    public string Correo { get; set; } = string.Empty;
+    public decimal? Valor { get; set; }
+    public bool EsDemostracion { get; set; }
+    public string Estado { get; set; } = string.Empty;
+}
+
+public class CalificacionesDocenteVm
+{
+    public int CursoId { get; set; }
+    public string Curso { get; set; } = string.Empty;
+    public string Periodo { get; set; } = string.Empty;
+    public string Escala { get; set; } = DatosDemostracion.Escala;
+    public bool Seleccion { get; set; }
+    public List<NotaFilaVm> Filas { get; set; } = [];
+    public List<CursoDocenteFilaVm> Cursos { get; set; } = [];
+}
+
+public class NotaEntradaVm
+{
+    public int MatriculaId { get; set; }
+    public string? Valor { get; set; }
+}
+
+public class HistorialFilaVm
+{
+    public DateTime Fecha { get; set; }
+    public string Anterior { get; set; } = string.Empty;
+    public string Nuevo { get; set; } = string.Empty;
+    public string Responsable { get; set; } = string.Empty;
+    public string Justificacion { get; set; } = string.Empty;
+    public string Origen { get; set; } = string.Empty;
+}
+
+public class ReporteDocenteVm
+{
+    public int? CursoId { get; set; }
+    public string? Periodo { get; set; }
+    public string Curso { get; set; } = string.Empty;
+    public bool Vacio { get; set; } = true;
+    public List<CursoDocenteFilaVm> Cursos { get; set; } = [];
+    public List<string> Periodos { get; set; } = [];
+    public List<NotaFilaVm> Filas { get; set; } = [];
 }

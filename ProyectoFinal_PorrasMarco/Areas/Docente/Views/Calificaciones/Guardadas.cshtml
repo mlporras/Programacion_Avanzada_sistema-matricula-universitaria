@@ -1,0 +1,35 @@
+@model CalificacionesDocenteVm
+@{
+    var historial = ViewData["Historial"] as IReadOnlyList<HistorialFilaVm> ?? [];
+}
+<p class="miga">Calificaciones / Confirmación</p>
+<h1>@(ViewData["Mensaje"] ?? "Calificaciones guardadas")</h1>
+<div class="alerta alerta-exito" role="status">
+    <strong>Éxito · Calificaciones guardadas</strong>
+    <p>@Model.Curso. Las notas ingresadas reemplazan el dato de demostración cuando existía.</p>
+</div>
+<div class="tabla-contenedor">
+    <table>
+        <thead>
+            <tr><th>Estudiante</th><th>Calificación</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var fila in Model.Filas)
+            {
+                <tr>
+                    <td>@fila.Estudiante</td>
+                    <td>@EscalaNota.Texto(fila.Valor)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (historial.Count > 0)
+{
+    <section class="seccion">
+        <h2>Historial reciente</h2>
+        <partial name="Componentes/_HistorialNotas" model="historial" />
+    </section>
+}
+<a class="btn btn-primario" href="/docente/calificaciones?cursoId=@Model.CursoId">Volver a calificaciones</a>
+<a class="btn btn-secundario" href="/docente/reportes?cursoId=@Model.CursoId&periodo=@Model.Periodo">Ver reporte</a>

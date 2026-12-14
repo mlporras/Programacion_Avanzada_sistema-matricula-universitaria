@@ -1,7 +1,7 @@
 @model DetalleCursoDocenteVm
 <p class="miga">Mis cursos / Detalle</p>
 <h1>Curso asignado</h1>
-<p class="ayuda">Resumen del curso asignado. Desde aquí se consulta la lista de estudiantes.</p>
+<p class="ayuda">Resumen del curso asignado. Desde aquí se abre la lista, las calificaciones y el reporte.</p>
 <div class="tarjeta">
     <dl class="resumen">
         <div><dt>Código</dt><dd>@Model.Codigo</dd></div>
@@ -12,7 +12,9 @@
         <div><dt>Estudiantes activos</dt><dd>@Model.Estudiantes</dd></div>
     </dl>
     <div class="acciones" style="margin-top:16px;">
-        <a class="btn btn-primario" href="/docente/cursos/@Model.Id/estudiantes">Estudiantes del curso</a>
+        <a class="btn btn-primario" href="/docente/cursos/@Model.Id/estudiantes">Estudiantes</a>
+        <a class="btn btn-primario" href="/docente/calificaciones?cursoId=@Model.Id">Calificaciones</a>
+        <a class="btn btn-primario" href="/docente/reportes?cursoId=@Model.Id&periodo=@Model.Periodo">Reporte</a>
         <a class="btn btn-secundario" href="/docente/cursos">Volver a Mis cursos</a>
     </div>
 </div>

@@ -410,6 +410,50 @@ namespace ProyectoFinal_PorrasMarco.Data.Migrations
                     b.ToTable("Estudiantes");
                 });
 
+            modelBuilder.Entity("ProyectoFinal_PorrasMarco.Models.HistorialCalificacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Justificacion")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("MatriculaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UsuarioResponsableId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<decimal?>("ValorAnterior")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("ValorNuevo")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatriculaId");
+
+                    b.ToTable("HistorialCalificaciones");
+                });
+
             modelBuilder.Entity("ProyectoFinal_PorrasMarco.Models.Matricula", b =>
                 {
                     b.Property<int>("Id")
@@ -607,6 +651,17 @@ namespace ProyectoFinal_PorrasMarco.Data.Migrations
                     b.Navigation("Carrera");
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("ProyectoFinal_PorrasMarco.Models.HistorialCalificacion", b =>
+                {
+                    b.HasOne("ProyectoFinal_PorrasMarco.Models.Matricula", "Matricula")
+                        .WithMany()
+                        .HasForeignKey("MatriculaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Matricula");
                 });
 
             modelBuilder.Entity("ProyectoFinal_PorrasMarco.Models.Matricula", b =>

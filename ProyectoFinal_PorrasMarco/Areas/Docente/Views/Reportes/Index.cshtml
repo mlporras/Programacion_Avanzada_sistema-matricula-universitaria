@@ -1,0 +1,76 @@
+@model ReporteDocenteVm
+@{
+    var barra = new BarraFiltrosVm
+    {
+        Accion = "/docente/reportes",
+        Id = "filtros-reporte",
+        Campos =
+        [
+            new CampoFiltroVm
+            {
+                Nombre = "cursoId",
+                Etiqueta = "Curso",
+                Valor = Model.CursoId?.ToString(),
+                Vacio = "Seleccione",
+                Opciones = Model.Cursos.Select(curso => new OpcionFiltroVm { Valor = curso.Id.ToString(), Texto = curso.Codigo + " · " + curso.Nombre }).ToList()
+            },
+            new CampoFiltroVm
+            {
+                Nombre = "periodo",
+                Etiqueta = "Periodo",
+                Valor = Model.Periodo,
+                Vacio = "Seleccione",
+                Opciones = Model.Periodos.Select(periodo => new OpcionFiltroVm { Valor = periodo, Texto = periodo }).ToList()
+            }
+        ]
+    };
+}
+<p class="miga">Mis cursos / Reportes</p>
+<h1>Reporte de calificaciones</h1>
+<p class="ayuda">Solo se consultan cursos asignados. Puede editar las notas del curso seleccionado.</p>
+<partial name="Componentes/_FiltrosCatalogo" model="barra" />
+@if (!Model.CursoId.HasValue)
+{
+    <section class="estado-vacio">
+        <h2>Seleccione un curso y un periodo</h2>
+        <p>El reporte muestra únicamente estudiantes de sus cursos.</p>
+    </section>
+}
+else if (Model.Vacio)
+{
+    <section class="estado-vacio">
+        <p class="meta">Estado vacío</p>
+        <h2>No hay calificaciones para los filtros seleccionados</h2>
+        <p>Puede cambiar el curso o el periodo.</p>
+    </section>
+}
+else
+{
+    <p class="nota">@Model.Curso</p>
+    <div class="acciones" style="margin-bottom:16px;">
+        <a class="btn btn-primario" href="/docente/calificaciones?cursoId=@Model.CursoId">Editar calificaciones</a>
+    </div>
+    <div class="tabla-contenedor">
+        <table>
+            <thead>
+                <tr><th>Estudiante</th><th>Calificación</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in Model.Filas)
+                {
+                    <tr>
+                        <td>@fila.Estudiante</td>
+                        <td>
+                            @EscalaNota.Texto(fila.Valor)
+                            @if (fila.EsDemostracion)
+                            {
+                                <span class="insignia insignia-demo">Dato de demostración</span>
+                            }
+                        </td>
+                        <td>@fila.Estado</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
