@@ -17,6 +17,12 @@ rotularTablas(document);
 document.addEventListener("submit", (evento) => {
   const form = evento.target;
   if (!(form instanceof HTMLFormElement)) return;
+  if (form.dataset.ajax === "escritura") {
+    evento.preventDefault();
+    enviarEscritura(form);
+    return;
+  }
+
   if (!form.dataset.ajaxLista) return;
   const cursos = form.querySelector("[name=paginaCursos]");
   const carreras = form.querySelector("[name=paginaCarreras]");
@@ -75,5 +81,45 @@ async function actualizarLista(form) {
     if (aviso) aviso.hidden = false;
   } finally {
     if (listaActiva === control && boton) boton.disabled = false;
+  }
+}
+
+async function enviarEscritura(form) {
+  if (form.dataset.enviando === "1") return;
+  if (window.jQuery) {
+    const $form = window.jQuery(form);
+    if ($form.data("validator") && !$form.valid()) return;
+  }
+
+  form.dataset.enviando = "1";
+  const boton = form.querySelector("[type=submit]");
+  if (boton) boton.disabled = true;
+  const zona = document.getElementById(form.dataset.zona || "zona-matricula");
+  try {
+    const respuesta = await fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: { "X-Requested-With": "XMLHttpRequest", Accept: "text/html" }
+    });
+    if (!respuesta.ok) throw new Error("estado");
+    const html = await respuesta.text();
+    if (!zona) return;
+    zona.innerHTML = html;
+    rotularTablas(zona);
+    if (window.jQuery?.validator?.unobtrusive) {
+      window.jQuery.validator.unobtrusive.parse(zona);
+    }
+  } catch {
+    if (boton) boton.disabled = false;
+    form.dataset.enviando = "0";
+    if (!zona) return;
+    let aviso = zona.querySelector(".aviso-red");
+    if (!aviso) {
+      aviso = document.createElement("div");
+      aviso.className = "alerta alerta-error aviso-red";
+      aviso.setAttribute("role", "alert");
+      zona.prepend(aviso);
+    }
+    aviso.innerHTML = "<strong>No se completó la operación</strong><p>La conexión falló. Puede intentar de nuevo.</p>";
   }
 }

@@ -1,0 +1,11 @@
+@model DetalleMatriculaVm
+<p class="miga">Cursos disponibles / Confirmación</p>
+<h1>Curso matriculado</h1>
+<div class="alerta alerta-exito" role="status">
+    <strong>Curso matriculado</strong>
+    <p>@Model.Codigo · @Model.Nombre quedó en Mis cursos.</p>
+</div>
+<div class="acciones">
+    <a class="btn btn-primario" href="/estudiante/mis-cursos/@Model.MatriculaId">Ver detalle</a>
+    <a class="btn btn-secundario" href="/estudiante/mis-cursos">Ver Mis cursos</a>
+</div>
