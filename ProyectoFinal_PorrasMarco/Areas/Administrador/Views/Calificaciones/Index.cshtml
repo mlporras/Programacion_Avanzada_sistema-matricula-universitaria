@@ -1,0 +1,90 @@
+@model CalificacionesAdminVm
+@{
+    var barra = new BarraFiltrosVm
+    {
+        Accion = "/administrador/calificaciones",
+        Id = "filtros-calificaciones",
+        Limpiar = "/administrador/calificaciones",
+        Campos =
+        [
+            new CampoFiltroVm
+            {
+                Nombre = "carreraId",
+                Etiqueta = "Carrera",
+                Valor = Model.CarreraId?.ToString(),
+                Vacio = "Todas",
+                Opciones = Model.Carreras
+            },
+            new CampoFiltroVm
+            {
+                Nombre = "cursoId",
+                Etiqueta = "Curso",
+                Valor = Model.CursoId?.ToString(),
+                Opciones = Model.Cursos
+            },
+            new CampoFiltroVm
+            {
+                Nombre = "docenteId",
+                Etiqueta = "Docente",
+                Valor = Model.DocenteId?.ToString(),
+                Opciones = Model.Docentes
+            },
+            new CampoFiltroVm
+            {
+                Nombre = "estudianteId",
+                Etiqueta = "Estudiante",
+                Valor = Model.EstudianteId?.ToString(),
+                Opciones = Model.Estudiantes
+            },
+            new CampoFiltroVm
+            {
+                Nombre = "periodo",
+                Etiqueta = "Periodo",
+                Valor = Model.Periodo,
+                Opciones = Model.Periodos.Select(periodo => new OpcionFiltroVm { Valor = periodo, Texto = periodo }).ToList()
+            }
+        ]
+    };
+}
+<p class="miga">Panel / Calificaciones</p>
+<h1>Calificaciones institucionales</h1>
+<p class="ayuda">Combine carrera, curso, docente, estudiante y periodo. La corrección guarda el valor anterior, el nuevo, la fecha, el responsable y la justificación.</p>
+<partial name="Componentes/_FiltrosCatalogo" model="barra" />
+@if (Model.SinResultados)
+{
+    <section class="estado-vacio">
+        <p class="meta">Sin resultados</p>
+        <h2>Sin resultados</h2>
+        <p>Ninguna calificación coincide con los filtros. Puede cambiarlos o limpiarlos.</p>
+    </section>
+}
+else
+{
+    <div class="tabla-contenedor">
+        <table>
+            <thead>
+                <tr><th>Carrera</th><th>Curso</th><th>Docente</th><th>Estudiante</th><th>Periodo</th><th>Calificación</th><th>Acción</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in Model.Filas)
+                {
+                    <tr>
+                        <td>@fila.Carrera</td>
+                        <td>@fila.Curso</td>
+                        <td>@fila.Docente</td>
+                        <td>@fila.Estudiante</td>
+                        <td>@fila.Periodo</td>
+                        <td>
+                            @EscalaNota.Texto(fila.Valor)
+                            @if (fila.EsDemostracion)
+                            {
+                                <span class="insignia insignia-demo">Dato de demostración</span>
+                            }
+                        </td>
+                        <td><a href="/administrador/calificaciones/@fila.MatriculaId/corregir">Corregir</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,31 @@
+@model BarraFiltrosVm
+<form class="filtros" method="get" action="@Model.Accion" id="@Model.Id" data-ajax-lista="@(Model.AjaxLista ?? string.Empty)">
+    @foreach (var campo in Model.Ocultos)
+    {
+        <input type="hidden" name="@campo.Nombre" value="@campo.Valor" />
+    }
+    @foreach (var campo in Model.Campos)
+    {
+        <label>@campo.Etiqueta
+            @if (campo.Texto)
+            {
+                <input type="search" name="@campo.Nombre" value="@campo.Valor" />
+            }
+            else
+            {
+                <select name="@campo.Nombre">
+                    <option value="">@campo.Vacio</option>
+                    @foreach (var opcion in campo.Opciones)
+                    {
+                        <option value="@opcion.Valor" selected="@(campo.Valor == opcion.Valor ? "selected" : null)">@opcion.Texto</option>
+                    }
+                </select>
+            }
+        </label>
+    }
+    <button class="btn btn-secundario" type="submit">Filtrar</button>
+    @if (!string.IsNullOrEmpty(Model.Limpiar))
+    {
+        <a class="btn btn-texto" href="@Model.Limpiar">Limpiar</a>
+    }
+</form>

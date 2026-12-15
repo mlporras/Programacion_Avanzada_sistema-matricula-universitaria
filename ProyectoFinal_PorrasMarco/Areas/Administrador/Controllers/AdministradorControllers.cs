@@ -171,61 +171,29 @@ public class CarrerasController : ControladorAplicacion
     private readonly ApplicationDbContext _db;
     private readonly CarreraServicio _carreras;
     private readonly CursoServicio _cursos;
+    private readonly CatalogoServicio _catalogo;
 
-    public CarrerasController(ApplicationDbContext db, CarreraServicio carreras, CursoServicio cursos)
+    public CarrerasController(ApplicationDbContext db, CarreraServicio carreras, CursoServicio cursos, CatalogoServicio catalogo)
     {
         _db = db;
         _carreras = carreras;
         _cursos = cursos;
+        _catalogo = catalogo;
     }
 
     [HttpGet("/administrador/carreras")]
-    public async Task<IActionResult> Index(int? carreraId, string? periodo)
+    public async Task<IActionResult> Index(int? carreraId, string? periodo, string? texto, string? creditos, int paginaCarreras = 1, int paginaCursos = 1)
     {
         ViewData["Title"] = "Carreras y cursos";
         ViewData["Nav"] = "carreras";
         ViewData["Miga"] = "Panel / Carreras y cursos";
+        return View(await _catalogo.ConsultarAsync(carreraId, periodo, texto, creditos, paginaCarreras, paginaCursos));
+    }
 
-        var carreras = await _db.Carreras.AsNoTracking().OrderBy(carrera => carrera.Nombre).ToListAsync();
-        var periodos = await _db.Cursos.AsNoTracking().Select(curso => curso.Periodo).Distinct().OrderBy(item => item).ToListAsync();
-        var consulta = _db.Cursos.AsNoTracking().Include(curso => curso.Carrera).Include(curso => curso.Docente).AsQueryable();
-        if (carreraId.HasValue)
-        {
-            consulta = consulta.Where(curso => curso.CarreraId == carreraId);
-        }
-
-        if (!string.IsNullOrWhiteSpace(periodo))
-        {
-            consulta = consulta.Where(curso => curso.Periodo == periodo);
-        }
-
-        var cursos = await consulta.OrderBy(curso => curso.Codigo).ToListAsync();
-        var modelo = new OfertaAdministradorVm
-        {
-            CarreraId = carreraId,
-            Periodo = periodo,
-            Periodos = periodos,
-            Carreras = carreras.Select(carrera => new CarreraFilaVm
-            {
-                Id = carrera.Id,
-                Codigo = carrera.Codigo,
-                Nombre = carrera.Nombre,
-                Activa = carrera.Activa,
-                EsDemostracion = carrera.EsDatoDemostracion
-            }).ToList(),
-            Cursos = cursos.Select(curso => new CursoFilaVm
-            {
-                Id = curso.Id,
-                Codigo = curso.Codigo,
-                Nombre = curso.Nombre,
-                Carrera = curso.Carrera.Nombre,
-                Periodo = curso.Periodo,
-                Docente = curso.Docente?.Nombre ?? "Sin docente",
-                Activo = curso.Activo,
-                EsDemostracion = curso.EsDatoDemostracion
-            }).ToList()
-        };
-        return View(modelo);
+    [HttpGet("/administrador/carreras/lista")]
+    public async Task<IActionResult> Lista(int? carreraId, string? periodo, string? texto, string? creditos, int paginaCarreras = 1, int paginaCursos = 1)
+    {
+        return PartialView("_ListaCursos", await _catalogo.ConsultarAsync(carreraId, periodo, texto, creditos, paginaCarreras, paginaCursos));
     }
 
     [HttpGet("/administrador/carreras/nueva")]
@@ -430,24 +398,5 @@ public class CarrerasController : ControladorAplicacion
         ViewData["Nav"] = "carreras";
         ViewData["Miga"] = edicion ? "Carreras y cursos / Curso" : "Carreras y cursos / Nuevo curso";
         ViewData["Edicion"] = edicion;
-    }
-}
-
-[Area("Administrador")]
-[Authorize(Roles = RolesSistema.Administrador)]
-public class PendienteController : Controller
-{
-    [HttpGet("/administrador/matriculas")]
-    public IActionResult Matriculas() => Vista("Matrículas", "matriculas");
-
-    [HttpGet("/administrador/calificaciones")]
-    public IActionResult Calificaciones() => Vista("Calificaciones", "calificaciones");
-
-    private IActionResult Vista(string nombre, string nav)
-    {
-        ViewData["Title"] = nombre;
-        ViewData["Nav"] = nav;
-        ViewData["Miga"] = $"Panel / {nombre}";
-        return View("Index", nombre);
     }
 }

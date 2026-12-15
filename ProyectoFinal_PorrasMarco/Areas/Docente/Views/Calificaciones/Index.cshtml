@@ -1,0 +1,85 @@
+@model CalificacionesDocenteVm
+<p class="miga">Mis cursos / Calificaciones</p>
+<h1>Calificaciones</h1>
+@if (Model.Seleccion)
+{
+    <p class="ayuda">Elija un curso asignado para registrar o editar notas de los estudiantes activos.</p>
+    <div class="tabla-contenedor">
+        <table>
+            <thead>
+                <tr><th>Código</th><th>Curso</th><th>Periodo</th><th>Estudiantes</th><th>Acción</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var curso in Model.Cursos)
+                {
+                    <tr>
+                        <td>@curso.Codigo</td>
+                        <td>@curso.Nombre</td>
+                        <td>@curso.Periodo</td>
+                        <td>@curso.Estudiantes</td>
+                        <td><a href="/docente/calificaciones?cursoId=@curso.Id">Registrar calificaciones</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p class="ayuda">@Model.Curso · @Model.Periodo. Escala: @Model.Escala. Un cero se conserva como nota. El campo vacío no modifica la nota existente. Si un valor es inválido, no se guarda ninguna calificación de la lista.</p>
+    <partial name="Componentes/_ResumenValidacion" model='@("Error · No se guardaron las calificaciones")' />
+    @if (Model.Filas.Count == 0)
+    {
+        <section class="estado-vacio">
+            <h2>No hay estudiantes activos en el curso</h2>
+            <p>No hay notas para registrar.</p>
+            <a class="btn btn-primario" href="/docente/cursos/@Model.CursoId">Volver al curso</a>
+        </section>
+    }
+    else
+    {
+        <form class="tarjeta formulario" method="post" action="/docente/calificaciones?cursoId=@Model.CursoId">
+            @Html.AntiForgeryToken()
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr><th>Estudiante</th><th>Calificación</th><th>Origen</th></tr>
+                    </thead>
+                    <tbody>
+                        @for (var indice = 0; indice < Model.Filas.Count; indice++)
+                        {
+                            var fila = Model.Filas[indice];
+                            <tr>
+                                <td>
+                                    @fila.Estudiante
+                                    <input type="hidden" name="notas[@indice].MatriculaId" value="@fila.MatriculaId" />
+                                </td>
+                                <td>
+                                    <input name="notas[@indice].Valor" value="@(fila.Valor is null ? "" : EscalaNota.Texto(fila.Valor))" inputmode="decimal" aria-label="Calificación de @fila.Estudiante" />
+                                </td>
+                                <td>
+                                    @if (fila.Valor is null)
+                                    {
+                                        <span>Pendiente</span>
+                                    }
+                                    else if (fila.EsDemostracion)
+                                    {
+                                        <span class="insignia insignia-demo">Dato de demostración</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="insignia insignia-activo">Registrada</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="acciones">
+                <button class="btn btn-primario" type="submit">Guardar calificaciones</button>
+                <a class="btn btn-secundario" href="/docente/cursos/@Model.CursoId">Volver al curso</a>
+            </div>
+        </form>
+    }
+}

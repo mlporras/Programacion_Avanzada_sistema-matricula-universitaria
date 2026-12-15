@@ -19,10 +19,7 @@
         </select>
         <span asp-validation-for="CarreraId" class="error-campo"></span>
     </div>
-    <div class="campo">
-        <label for="periodo-info">Periodo</label>
-        <input id="periodo-info" value="@DatosDemostracion.PeriodoActual" disabled />
-    </div>
+    <p class="nota">Elija el periodo en Cursos disponibles después de guardar la carrera.</p>
     <div class="acciones">
         <button class="btn btn-primario" type="submit">Guardar selección</button>
         <a class="btn btn-texto" href="/estudiante">Cancelar</a>

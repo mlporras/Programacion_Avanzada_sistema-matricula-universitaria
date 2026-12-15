@@ -25,6 +25,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<MovimientoMatricula> MovimientosMatricula => Set<MovimientoMatricula>();
 
+    public DbSet<HistorialCalificacion> HistorialCalificaciones => Set<HistorialCalificacion>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -125,6 +127,19 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             entidad.HasOne(movimiento => movimiento.Estudiante)
                 .WithMany()
                 .HasForeignKey(movimiento => movimiento.EstudianteId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<HistorialCalificacion>(entidad =>
+        {
+            entidad.Property(item => item.ValorAnterior).HasPrecision(5, 2);
+            entidad.Property(item => item.ValorNuevo).HasPrecision(5, 2);
+            entidad.Property(item => item.UsuarioResponsableId).HasMaxLength(450).IsRequired();
+            entidad.Property(item => item.Justificacion).HasMaxLength(500).IsRequired();
+            entidad.Property(item => item.Origen).HasMaxLength(20).IsRequired();
+            entidad.HasOne(item => item.Matricula)
+                .WithMany()
+                .HasForeignKey(item => item.MatriculaId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

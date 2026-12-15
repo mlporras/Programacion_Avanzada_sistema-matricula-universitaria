@@ -6,6 +6,7 @@ public static class CorreosDemostracion
     public const string Docente = "docente@demo.local";
     public const string DocenteSinCursos = "docente.sin.cursos@demo.local";
     public const string DocenteInactivo = "docente.inactivo@demo.local";
+    public const string DocenteDos = "docente.dos@demo.local";
     public const string Estudiante = "estudiante@demo.local";
     public const string EstudianteSinMatricula = "estudiante.sin.matricula@demo.local";
 }
@@ -28,6 +29,8 @@ public static class DatosDemostracion
     public const string CursoRedes = "IS-201";
     public const string CursoContabilidad = "AD-110";
     public const string CursoInactivo = "IS-900";
+    public const string CarreraOfertaExtensa = "OX-DEMO";
+    public const string CursoSinCreditos = "OX-12";
 
     public const decimal NotaProgramacion = 90m;
     public const decimal NotaBases = 85m;

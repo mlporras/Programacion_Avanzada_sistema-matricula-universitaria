@@ -1,0 +1,21 @@
+@model IReadOnlyList<HistorialFilaVm>
+<div class="tabla-contenedor">
+    <table>
+        <thead>
+            <tr><th>Fecha</th><th>Anterior</th><th>Nuevo</th><th>Responsable</th><th>Origen</th><th>Justificación</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var fila in Model)
+            {
+                <tr>
+                    <td>@fila.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@fila.Anterior</td>
+                    <td>@fila.Nuevo</td>
+                    <td>@(string.IsNullOrEmpty(fila.Responsable) ? "Responsable" : fila.Responsable)</td>
+                    <td>@fila.Origen</td>
+                    <td>@fila.Justificacion</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

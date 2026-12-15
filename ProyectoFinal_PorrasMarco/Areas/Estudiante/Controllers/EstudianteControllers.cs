@@ -205,21 +205,40 @@ public class OfertaController : ControladorAplicacion
     [HttpPost("/estudiante/cursos/{id:int}/matricular")]
     public async Task<IActionResult> Matricular(int id, string? periodo)
     {
+        var ajax = Request.Headers["X-Requested-With"] == "XMLHttpRequest";
         var consulta = Periodos.Normalizar(periodo);
         var modelo = await CargarDisponibleAsync(id, consulta);
         if (modelo is null)
         {
-            return View("NoDisponible", consulta);
+            return ajax ? PartialView("NoDisponible", consulta) : View("NoDisponible", consulta);
         }
 
         var resultado = await _matriculas.MatricularAsync(UsuarioId, id);
         if (!resultado.Exito || resultado.Id is null)
         {
             modelo.Error = resultado.Mensaje;
+            if (ajax)
+            {
+                return PartialView("_ConfirmarMatricula", modelo);
+            }
+
             ViewData["Title"] = "Matrícula";
             ViewData["Nav"] = "oferta";
             ViewData["Miga"] = "Cursos disponibles / Error";
             return View("Confirmar", modelo);
+        }
+
+        if (ajax)
+        {
+            return PartialView("_MatriculaHecha", new DetalleMatriculaVm
+            {
+                MatriculaId = resultado.Id.Value,
+                Codigo = modelo.Codigo,
+                Nombre = modelo.Nombre,
+                Periodo = modelo.Periodo,
+                Docente = modelo.Docente,
+                Mensaje = resultado.Mensaje
+            });
         }
 
         TempData["Mensaje"] = resultado.Mensaje;

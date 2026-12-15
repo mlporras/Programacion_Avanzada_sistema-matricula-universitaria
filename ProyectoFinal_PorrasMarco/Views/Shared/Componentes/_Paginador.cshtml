@@ -1,0 +1,34 @@
+@model PaginadorVm
+@functions {
+    string Enlace(PaginadorVm modelo, int pagina)
+    {
+        var partes = new List<string>();
+        foreach (var par in modelo.Consulta)
+        {
+            if (string.IsNullOrEmpty(par.Value) || par.Key == modelo.Parametro)
+            {
+                continue;
+            }
+
+            partes.Add($"{Uri.EscapeDataString(par.Key)}={Uri.EscapeDataString(par.Value)}");
+        }
+
+        partes.Add($"{Uri.EscapeDataString(modelo.Parametro)}={pagina}");
+        return modelo.Ruta + "?" + string.Join("&", partes);
+    }
+}
+@{
+    var totalPaginas = Model.Total <= 0 ? 1 : (int)Math.Ceiling(Model.Total / (double)Model.Tamano);
+}
+<nav class="paginador" aria-label="Paginación de @Model.Etiqueta">
+    <p class="nota">Página @Model.Pagina de @totalPaginas.</p>
+    @if (Model.Pagina > 1)
+    {
+        <a class="btn btn-secundario" href="@Enlace(Model, Model.Pagina - 1)" data-pagina="@(Model.Pagina - 1)">Anterior</a>
+    }
+    <span aria-current="page">@Model.Pagina</span>
+    @if (Model.Pagina < totalPaginas)
+    {
+        <a class="btn btn-secundario" href="@Enlace(Model, Model.Pagina + 1)" data-pagina="@(Model.Pagina + 1)">Siguiente</a>
+    }
+</nav>

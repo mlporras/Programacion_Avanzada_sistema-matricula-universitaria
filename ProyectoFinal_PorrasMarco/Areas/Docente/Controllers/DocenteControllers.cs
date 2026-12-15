@@ -69,22 +69,3 @@ public class CursosController : ControladorAplicacion
         });
     }
 }
-
-[Area("Docente")]
-[Authorize(Roles = RolesSistema.Docente)]
-public class PendienteController : Controller
-{
-    [HttpGet("/docente/calificaciones")]
-    public IActionResult Calificaciones() => Vista("Calificaciones", "calificaciones");
-
-    [HttpGet("/docente/reportes")]
-    public IActionResult Reportes() => Vista("Reportes", "reportes");
-
-    private IActionResult Vista(string nombre, string nav)
-    {
-        ViewData["Title"] = nombre;
-        ViewData["Nav"] = nav;
-        ViewData["Miga"] = $"Mis cursos / {nombre}";
-        return View("Index", nombre);
-    }
-}

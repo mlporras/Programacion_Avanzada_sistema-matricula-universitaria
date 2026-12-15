@@ -156,7 +156,7 @@ h2 { font-size: 18px; margin: 0 0 8px; }
 .formulario { display: grid; gap: 16px; max-width: 760px; }
 .campo { display: grid; gap: 8px; }
 .campo label, .etiqueta { font-size: 14px; font-weight: 500; }
-.campo input, .campo select, .filtros input, .filtros select {
+.campo input, .campo select, .campo textarea, .filtros input, .filtros select {
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--borde);
@@ -304,4 +304,25 @@ tr:last-child td { border-bottom: 0; }
   .indicadores, .accesos { grid-template-columns: 1fr; }
   h1 { font-size: 28px; }
   .nombre-usuario { display: none; }
+}
+
+[hidden] { display: none !important; }
+.paginador { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.lista-errores { margin: 8px 0 0; padding-left: 18px; }
+.campo textarea { min-height: 96px; resize: vertical; }
+button:disabled { opacity: 0.65; cursor: wait; }
+
+@media (max-width: 860px) {
+  body:not(.nav-abierta) .barra { visibility: hidden; }
+  .barra { overflow-y: auto; }
+  .filtros label, .filtros select { max-width: 100%; min-width: 0; }
+}
+@media (max-width: 640px) {
+  .tabla-adaptable, .tabla-adaptable tbody, .tabla-adaptable tr { display: block; width: 100%; min-width: 0; }
+  .tabla-adaptable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabla-adaptable tr + tr { border-top: 3px solid var(--borde); }
+  .tabla-adaptable td { display: block; padding: 8px 12px; overflow-wrap: anywhere; white-space: normal; }
+  .tabla-adaptable td[data-titulo] { display: grid; grid-template-columns: 36% minmax(0, 1fr); gap: 8px; }
+  .tabla-adaptable td[data-titulo]::before { content: attr(data-titulo); font-weight: 600; color: var(--secundario); grid-row: 1 / span 4; }
+  .tabla-adaptable td input { width: 100%; min-width: 0; }
 }
